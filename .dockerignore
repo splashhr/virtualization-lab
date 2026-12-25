@@ -6,21 +6,21 @@ README.md
 
 **/__pycache__
 **/*.pyc
-.venv
-venv
-env
+**/.venv
+**/venv
+**/env
 
-.env
-.env.*
-*.db
-*.sqlite
-*.sqlite3
-data
+**/.env
+**/.env.*
+**/*.db
+**/*.sqlite
+**/*.sqlite3
+**/data
 
-*.pem
-*.key
-id_rsa*
-id_ed25519*
+**/*.pem
+**/*.key
+**/id_rsa*
+**/id_ed25519*
 
-.idea
-.vscode
+**/.idea
+**/.vscode

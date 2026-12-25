@@ -6,7 +6,8 @@
 
 | Участник | Группа | Вклад |
 |---|---|---|
-| Владимиров Савелий Олегович | ИТ-1 | Работа выполнена индивидуально: подготовка ВМ, SSH, установка Docker, Dockerfile, сборка и запуск, обновление, отчёт |
+| Владимиров Савелий Олегович | ИТ-1 | Подготовка ВМ и сети, SSH-доступ по ключу, установка Docker с автозапуском, проверка восстановления после перезагрузки ВМ, отчёт |
+| Пустосмехов Михаил Сергеевич | ИТ-9 | `Dockerfile`, `.dockerignore`, `.gitignore`, сборка и запуск контейнера с томом и лимитами, обновление до версии 2.0, README |
 
 ## Виртуальный сервер
 
@@ -30,12 +31,12 @@
 
 | Назначение | Основная ОС | ВМ |
 |---|---|---|
-| SSH | — | `<IP-сервера>:22` |
+| SSH | — | `192.3.232.27:22` |
 | HTTP | `127.0.0.1:8080` (SSH-туннель) | `127.0.0.1:8080` → контейнер `8000` |
 
 ```text
 Основная ОС (Windows 11)
-├── SSH → <IP-сервера>:22
+├── SSH → 192.3.232.27:22
 └── 127.0.0.1:8080 ──SSH-туннель──► ВМ 127.0.0.1:8080
                                     └── Docker: 127.0.0.1:8080 → 8000
                                         └── контейнер notes-app
@@ -48,13 +49,13 @@
 
 ```bash
 ssh-keygen -t ed25519 -f ~/.ssh/lab5_ed25519
-ssh -o PreferredAuthentications=publickey -o IdentitiesOnly=yes -i ~/.ssh/lab5_ed25519 student@<IP-сервера>
+ssh -o PreferredAuthentications=publickey -o IdentitiesOnly=yes -i ~/.ssh/lab5_ed25519 student@192.3.232.27
 ```
 
 Туннель для доступа к приложению из основной ОС:
 
 ```bash
-ssh -N -L 8080:127.0.0.1:8080 -i ~/.ssh/lab5_ed25519 student@<IP-сервера>
+ssh -N -L 8080:127.0.0.1:8080 -i ~/.ssh/lab5_ed25519 student@192.3.232.27
 ```
 
 После этого приложение открывается в браузере основной ОС по адресу http://127.0.0.1:8080.
@@ -86,14 +87,15 @@ systemctl is-enabled docker
 ## Сборка и запуск
 
 ```bash
-git clone <URL-репозитория> virtualization-lab
+git clone https://github.com/splashhr/virtualization-lab.git
 cd virtualization-lab
+git checkout v1.0
 sudo docker build -t notes-app:v1 .
 sudo docker volume create notes-data
 sudo docker run -d --name notes-app \
   -p 127.0.0.1:8080:8000 \
   -v notes-data:/app/data \
-  -e APP_NAME="Заметки Владимирова" \
+  -e APP_NAME="Заметки" \
   --cpus=0.5 --memory=256m \
   --restart=unless-stopped \
   notes-app:v1
@@ -122,7 +124,7 @@ sudo docker rm notes-app
 sudo docker run -d --name notes-app \
   -p 127.0.0.1:8080:8000 \
   -v notes-data:/app/data \
-  -e APP_NAME="Заметки Владимирова" \
+  -e APP_NAME="Заметки" \
   --cpus=0.5 --memory=256m \
   --restart=unless-stopped \
   notes-app:v2
